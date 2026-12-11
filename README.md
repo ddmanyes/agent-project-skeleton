@@ -12,13 +12,13 @@
 ## 三步驟開始
 
 ```bash
-git clone <本 repo 網址> ~/agent-project-skeleton
+git clone https://github.com/ddmanyes/agent-project-skeleton.git ~/git-repos/agent-project-skeleton
 
 # 建新專案
-python ~/agent-project-skeleton/new_project.py ~/projects/my-analysis --name 我的分析
+python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/my-analysis --name 我的分析
 
 # 或替既有專案補骨架（只補缺的檔，不覆寫任何東西）
-python ~/agent-project-skeleton/new_project.py ~/projects/old-project --merge
+python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/old-project --merge
 ```
 
 建好之後：
