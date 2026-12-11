@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && (python3 tools/prov.py check --hook 2>/dev/null || python tools/prov.py check --hook)",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

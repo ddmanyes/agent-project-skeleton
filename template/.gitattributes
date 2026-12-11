@@ -1,0 +1,6 @@
+# 文字檔一律用 LF 存進 git，避免 Windows／Mac 之間來回改換行
+* text=auto eol=lf
+
+# 血緣紀錄與資料：git 不可以改動任何位元組，否則 SHA-256 會對不上
+outputs/** -text
+inputs/** -text

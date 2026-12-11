@@ -1,0 +1,11 @@
+{
+  "_說明": "根目錄允許出現的項目。要新增頂層資料夾或檔案，先想想能不能放進既有資料夾；確定要的話再加在這裡。",
+  "root_allowed": [
+    ".git", ".gitignore", ".gitattributes", ".agents", ".claude", ".codex", ".cursor", ".gemini",
+    ".vscode", ".venv", ".python-version",
+    "AGENTS.md", "CLAUDE.md", "README.md", "LICENSE",
+    "pyproject.toml", "uv.lock", "requirements.txt", "environment.yml", "renv.lock",
+    "inputs", "outputs", "scripts", "src", "tests", "tools", "docs", "notebooks", "config"
+  ],
+  "outputs_exempt": ["_scratch"]
+}
