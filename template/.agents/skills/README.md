@@ -2,7 +2,7 @@
 
 這個專案專屬的工作流程。每個 skill 一個資料夾：`<名稱>/SKILL.md`，必要時再放 `scripts/`、`references/`。
 格式依照開放標準 Agent Skills（https://agentskills.io）。Codex、Antigravity、Gemini CLI、Cursor 直接讀這裡；
-Claude Code 經由 `.claude/skills` 連結讀取（`python tools/link_skills.py` 會建立）。
+Claude Code 經由 `.claude/skills` 連結讀取（`建置時自動連結，骨架庫的 link_skills.py` 會建立）。
 
 ## 什麼時候該寫成 skill
 

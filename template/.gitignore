@@ -1,24 +1,10 @@
-# 結果：只把 manifest.json 放進 git（血緣紀錄），實際檔案太大時不進版控
-outputs/*/*
-!outputs/*/manifest.json
-outputs/_scratch/
-*.tmp
-
-# Claude Code 的 skills 連結由 tools/link_skills.py 建立
-.claude/skills
+.env
+*.key
 .claude/settings.local.json
-
-# Python
+.DS_Store
+Thumbs.db
+*.tmp
 __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
-
-# 系統
-.DS_Store
-._*
-Thumbs.db
-
-# 機密
-.env
-*.key

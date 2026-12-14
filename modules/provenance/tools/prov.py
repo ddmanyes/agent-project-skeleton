@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """prov.py — 執行紀錄與 SHA-256 電子血緣（只用 Python 標準函式庫）。
 
-每次「會產生結果」的執行都經過這支工具，它會：
+需要追溯的執行可經過這支工具，它會：
   1. 建一個結果資料夾 outputs/<YYYYMMDD_HHMMSS>_<task>/，並用環境變數
      PROV_RUN_DIR 告訴你的腳本輸出要寫到哪裡；
   2. 記下指令、git commit、未 commit 的改動、腳本副本、輸入檔與輸出檔的
@@ -31,11 +31,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from check_layout import CODE_EXT, cmd_check
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "outputs"
-LAYOUT_FILE = ROOT / "tools" / "layout.json"
 SCHEMA = "prov/1"
-CODE_EXT = {".py", ".r", ".sh", ".ps1", ".ipynb", ".jl", ".js", ".ts", ".sql", ".m", ".rmd", ".qmd"}
 LOCKFILES = ["uv.lock", "pyproject.toml", "requirements.txt", "requirements-dev.txt",
              "environment.yml", "renv.lock", "package-lock.json"]
 RESERVED = {"manifest.json", "_log.txt"}  # 由 prov 產生、不算結果的檔名
@@ -306,58 +306,6 @@ def cmd_trace(a) -> int:
 
     walk(sha, target, 0, set())
     return 0
-
-
-def load_layout() -> dict:
-    if LAYOUT_FILE.is_file():
-        return json.loads(LAYOUT_FILE.read_text(encoding="utf-8"))
-    return {"root_allowed": [], "outputs_exempt": ["_scratch"]}
-
-
-def find_issues() -> list[str]:
-    layout = load_layout()
-    allowed = set(layout.get("root_allowed", []))
-    issues = []
-    if allowed:
-        for p in sorted(ROOT.iterdir()):
-            if p.name not in allowed:
-                issues.append(f"根目錄有未登記的項目「{p.name}」：移到該放的資料夾，或確定要留就加進 tools/layout.json")
-    if OUT.is_dir():
-        exempt = set(layout.get("outputs_exempt", ["_scratch"]))
-        for p in sorted(OUT.iterdir()):
-            if p.is_dir() and p.name not in exempt and not (p / "manifest.json").exists():
-                issues.append(f"outputs/{p.name}/ 沒有 manifest.json：結果要用 prov.py run 產生，或用 prov.py record 補登")
-            elif p.is_file() and p.name not in {"README.md", ".gitkeep"}:
-                issues.append(f"outputs/{p.name} 直接放在 outputs/ 底下：沒有血緣紀錄")
-    scripts = ROOT / "scripts"
-    registry = (scripts / "README.md").read_text(encoding="utf-8") if (scripts / "README.md").is_file() else ""
-    if scripts.is_dir():
-        for f in sorted(scripts.iterdir()):
-            if f.is_file() and f.suffix.lower() in CODE_EXT and f.name not in registry:
-                issues.append(f"scripts/{f.name} 沒有登記在 scripts/README.md：長期工具要登記；一次性的移到 scripts/experiments/")
-    return issues
-
-
-def cmd_check(a) -> int:
-    if a.hook:  # Claude Code Stop hook：有問題就擋一次，讓 agent 收尾前處理
-        try:
-            data = json.loads(sys.stdin.read() or "{}")
-        except json.JSONDecodeError:
-            data = {}
-        if data.get("stop_hook_active"):
-            return 0
-        issues = find_issues()
-        if issues:
-            reason = ("收尾前的歸檔檢查（tools/prov.py check）發現：\n- " + "\n- ".join(issues) +
-                      "\n請照 AGENTS.md 的「程式碼歸檔」與「紀錄」處理；如果是使用者自己放的或刻意保留，"
-                      "不要擅自搬動，回覆時提一句即可。")
-            print(json.dumps({"decision": "block", "reason": reason}))  # ensure_ascii 預設 True，避開編碼問題
-        return 0
-    issues = find_issues()
-    for i in issues:
-        print("[!]", i)
-    print(f"[prov] 版面檢查：{'沒有問題' if not issues else f'{len(issues)} 項待處理'}")
-    return 1 if issues else 0
 
 
 def cmd_hash(a) -> int:

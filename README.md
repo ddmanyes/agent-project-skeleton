@@ -1,85 +1,58 @@
 # agent-project-skeleton
 
-一套讓人和 AI agent 共同維護專案的通用骨架。把工作規則、進度和決策留在專案裡，換對話、換工具或換人時，都能接著做。
+讓人和 AI agent 共同維護專案的通用骨架。**預設只建立協作文件、Skills 入口與基本 Git 忽略規則**，保留你原本的目錄、語言和驗收方式。
 
 ## 為什麼要用這個骨架？
 
-你開了一個新對話，請 agent「接著上次的進度做」。它看得到檔案，卻可能不知道哪些設計已經定案、哪個做法試過但行不通，或哪些地方不能改。如果這些資訊只留在上一段對話裡，每次接手都得重新交代，還可能重踩同一個坑。
+你開了新對話，請 agent「接著上次的進度做」。它能看到現在的檔案，卻未必知道上次為什麼放棄某個方案、哪些變更已驗證，或下一步還在等誰確認。
 
-無論是開發網站、維護自動化工具、編寫技術文件，還是做研究分析，接手的人和 agent 都可以從三個問題開始。
+把這些資訊留在專案裡，隔週接手的同事、換工具後的你和下一個 agent 都有共同的起點。
 
-- **這個專案有哪些規則？** 在 `AGENTS.md` 寫下專案目標、工作方式和限制，讓不同工具共用同一份規則。
-- **上次做到哪裡，下一步要做什麼？** 從 `docs/worklog.md` 看最近的進度，再對照 `docs/plans/` 裡的計畫，找出還沒完成的工作。
-- **當初為什麼這樣做？** 把重要選擇和取捨記在 `docs/decisions/`，把試過但行不通的方法和原因寫進 `docs/lessons.md`，讓後續接手的人知道哪些方案已經評估過。
+| 接手時想知道 | 到哪裡找 |
+|---|---|
+| 可以改什麼？怎樣算完成？ | `AGENTS.md` 集中說明目標、限制和驗收方式，`CLAUDE.md` 引用同一份規則 |
+| 上次做到哪裡？ | `docs/worklog.md` 記錄變更、驗證和下一步，`docs/plans/` 追蹤跨階段工作 |
+| 為什麼這樣做？ | `docs/decisions/` 保存取捨，`docs/lessons.md` 記下容易重犯的錯誤 |
+| 哪些流程可以重用？ | `.agents/skills/` 保存專案專屬的操作步驟 |
 
-**可以從一份規則和一份工作紀錄開始。** 如果專案也會執行腳本，再用 `scripts/experiments/` 區分一次性嘗試，把可重用的工具登記在 `scripts/README.md`。需要追溯產出時，才用 `tools/prov.py` 記錄執行指令、指定的輸入檔和程式版本。
+## 開始使用
 
-只需要 Python 3.9 以上，不用安裝任何套件。
-
-## 三步驟開始
-
-```bash
-git clone https://github.com/ddmanyes/agent-project-skeleton.git ~/git-repos/agent-project-skeleton
-
-# 建新專案
-python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/my-project --name 我的專案
-
-# 或替既有專案補骨架（只補缺的檔，不覆寫任何東西）
-python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/old-project --merge
-```
-
-建好之後：
-
-1. 打開 `AGENTS.md`，把 `{{…}}` 的地方填掉（專案目的、安裝指令、專案特有的硬約束）。
-2. `python -m unittest discover -s tests` 確認結構正常。
-3. 照常用 Claude Code／Codex／Antigravity 開這個資料夾工作。
-
-## 產生的骨架
-
-```
-my-project/
-├── AGENTS.md              ← 給 agent 的規則正本（各家工具共用）
-├── CLAUDE.md              ← 只有一行 @AGENTS.md
-├── README.md              ← 給人看的說明
-├── .agents/skills/        ← 專案專屬 skill（開放標準，各家共用）
-├── .claude/
-│   ├── settings.json      ← 收尾時自動跑歸檔檢查（Claude Code）
-│   └── skills → ../.agents/skills
-├── inputs/                ← 原始資料，只讀
-├── scripts/               ← 長期工具，README.md 是登記表
-│   └── experiments/       ← 一次性探索
-├── outputs/               ← 每次執行一個資料夾，內含 manifest.json
-├── docs/
-│   ├── plans/             ← 計畫
-│   ├── decisions/         ← 決策紀錄
-│   ├── worklog.md         ← 工作紀錄
-│   └── lessons.md         ← 踩過的坑（團隊共用記憶）
-├── tools/prov.py          ← 執行紀錄與血緣工具
-└── tests/test_layout.py   ← 歸檔護欄
-```
-
-## 選用範例：追溯腳本產出
+產生器使用 Python 3.9 以上的標準函式庫。預設執行 `git init`，不需要 Git 時加 `--no-git`。只想手動導入協作文件，也可以直接複製 [template](template/) 的內容，包含隱藏檔，再填入範本欄位。
 
 ```bash
-# 跑分析：結果自動放進 outputs/<日期時間>_清理/，並寫 manifest.json
-python tools/prov.py run --task 清理 --input inputs/raw.csv -- python scripts/clean.py inputs/raw.csv
+git clone https://github.com/ddmanyes/agent-project-skeleton.git
+cd agent-project-skeleton
 
-# 這個檔案怎麼來的？
-python tools/prov.py trace outputs/20261211_101500_加總/total.txt
+# 建立新專案
+python3 new_project.py ../my-project --name 我的專案
 
-# 結果有沒有被動過？
-python tools/prov.py verify
+# 或替既有專案補上缺少的檔案
+python3 new_project.py ../existing-project --merge
 ```
 
-完整說明見 [docs/教學.md](docs/教學.md)。
+填寫產生的 `AGENTS.md` 和 `README.md`，把專案真正使用的建置、預覽或審閱流程寫進去。預設沒有 Python 測試、目錄白名單或自動 hook。
 
-## 各工具怎麼讀到規則
+## 需要更多功能時
 
-| 工具 | 規則 | 專案 skill |
+| `--profile` | 包含的功能 | 適合情境 |
 |---|---|---|
-| Codex | `AGENTS.md` | `.agents/skills/` |
-| Antigravity | `AGENTS.md` | `.agents/skills/` |
-| Cursor、Gemini CLI | `AGENTS.md` | `.agents/skills/` |
-| Claude Code | `CLAUDE.md`（內容是 `@AGENTS.md`，會把它載入） | `.claude/skills`（連結到 `.agents/skills`） |
+| `core`（預設） | 通用核心 | 網站、文件、設計、產品開發，或已有工具鏈的專案 |
+| `software` | 核心＋scripts、layout | 想登記共用腳本並檢查目錄 |
+| `research` | software＋experiments、provenance | 需要區分試作、保存輸入與追溯結果 |
+| `full` | research＋hooks | 同時需要 Claude Code 收尾檢查 |
 
-clone 別人用這個骨架建的專案之後，跑一次 `python tools/link_skills.py`，Claude Code 才讀得到 skill。
+```bash
+# 建立含原有分析、SHA-256 追溯與收尾檢查的專案
+python3 new_project.py ../analysis --profile full
+
+# 也可以只替現有專案加入追溯，不要求登記腳本
+python3 new_project.py ../my-project --merge --with provenance
+```
+
+`--with` 可重複指定。模組會自動帶入必要的相依功能。`--merge` 只補檔案，保留既有內容。請檢查列出的略過項目，尤其是規則、設定和同名工具。
+
+詳見[完整教學](docs/教學.md)，包含第一次交接、模組組合、舊版移轉與可直接執行的追溯範例。
+
+## 維護骨架
+
+在本儲存庫根目錄執行 `python3 -m unittest discover -s tests -v`。整合測試使用暫存專案，需有 Git。

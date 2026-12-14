@@ -7,12 +7,12 @@
 ```
 ## YYYY-MM-DD　<主題>（<誰／哪個 agent>）
 - 做了：
-- run_id：
-- 沒做完／待確認：
+- 驗證方式與結果（可附連結、commit 或 run_id）：
+- 下一步／待確認：
 ```
 
 ---
 
 ## {{DATE}}　建立專案
 - 做了：用 agent-project-skeleton 建立專案骨架
-- 沒做完／待確認：填寫 AGENTS.md 的專案概要與常用指令
+- 下一步／待確認：填寫 AGENTS.md 的專案概要與常用指令

@@ -1,0 +1,5 @@
+{
+  "_說明": "root_allowed 留空表示不限制根目錄。若填入名稱，請列出所有允許的項目，包含隱藏檔。",
+  "root_allowed": [],
+  "outputs_exempt": ["_scratch"]
+}

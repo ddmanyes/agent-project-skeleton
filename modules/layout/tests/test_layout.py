@@ -7,12 +7,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-import prov  # noqa: E402
+import check_layout  # noqa: E402
 
 
 class LayoutTest(unittest.TestCase):
     def test_no_layout_issues(self):
-        issues = prov.find_issues()
+        issues = check_layout.find_issues()
         self.assertEqual(issues, [], "\n" + "\n".join(issues))
 
 

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && (python3 tools/prov.py check --hook 2>/dev/null || python tools/prov.py check --hook)",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && (python3 tools/check_layout.py --hook 2>/dev/null || python tools/check_layout.py --hook)",
             "timeout": 30
           }
         ]
