@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -17,7 +18,10 @@ class SkeletonTest(unittest.TestCase):
         self.root.mkdir()
 
     def call(self, *args, code=0, stdin=""):
-        result = subprocess.run(args, cwd=self.root, text=True, capture_output=True, input=stdin)
+        result = subprocess.run(
+            args, cwd=self.root, encoding="utf-8", capture_output=True, input=stdin,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        )
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         return result.stdout
 
@@ -29,7 +33,7 @@ class SkeletonTest(unittest.TestCase):
 
     def test_minimal(self):
         self.create("--name", "網站")
-        self.assertIn("網站", (self.root / "AGENTS.md").read_text())
+        self.assertIn("網站", (self.root / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertTrue((self.root / "docs/worklog.md").is_file())
         self.assertTrue((self.root / ".agents/skills/README.md").is_file())
         for name in ("inputs", "outputs", "scripts", "tests", "tools", ".claude/settings.json", ".git"):
@@ -95,9 +99,9 @@ class SkeletonTest(unittest.TestCase):
         self.prov("run", "--task", "demo", "--input", "inputs/raw.txt", "--", sys.executable, script)
         result = next(self.root.glob("outputs/*/result.txt"))
         manifest = result.parent / "manifest.json"
-        self.assertTrue(json.loads(manifest.read_text())["code"]["snapshot"])
-        self.call("git", "check-ignore", str(result))
-        self.call("git", "check-ignore", str(manifest), code=1)
+        self.assertTrue(json.loads(manifest.read_text(encoding="utf-8"))["code"]["snapshot"])
+        self.call("git", "check-ignore", result.relative_to(self.root).as_posix())
+        self.call("git", "check-ignore", manifest.relative_to(self.root).as_posix(), code=1)
         self.assertIn(hashlib.sha256(b"HELLO").hexdigest(), self.prov("hash", result))
         (self.root / "edited.txt").write_text("HELLO!")
         self.prov("record", "--task", "edit", "--input", result, "--output", "edited.txt", "--note", "manual")
@@ -123,4 +127,18 @@ class SkeletonTest(unittest.TestCase):
         self.assertIn("test.sh", self.prov("check", code=1))
         self.prov("run", "--task", "failure", "--", sys.executable, "-c", "import sys; sys.exit(3)", code=3)
         manifest = next(self.root.glob("outputs/*/manifest.json"))
-        self.assertEqual(json.loads(manifest.read_text())["status"], "failed")
+        self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))["status"], "failed")
+
+    def test_unicode_and_skills(self):
+        log = self.create("--name", "跨平台專案", "--with", "provenance")
+        skills = self.root / ".claude/skills"
+        if skills.is_symlink():
+            self.assertTrue(skills.samefile(self.root / ".agents/skills"))
+        else:
+            self.assertIn("無法建立 Skills 連結", log)
+            self.assertTrue((self.root / ".agents/skills/README.md").is_file())
+        source = self.root / "inputs/測試 資料.txt"
+        source.write_bytes("跨平台".encode("utf-8"))
+        self.prov("record", "--task", "核對", "--output", source, "--note", "手動核對")
+        self.assertIn("手動核對", self.prov("trace", source))
+        self.prov("verify")

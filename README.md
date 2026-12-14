@@ -1,5 +1,7 @@
 # agent-project-skeleton
 
+[![跨平台測試](https://github.com/ddmanyes/agent-project-skeleton/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/ddmanyes/agent-project-skeleton/actions/workflows/tests.yml)
+
 讓人和 AI agent 共同維護專案的通用骨架。**預設只建立協作文件、Skills 入口與基本 Git 忽略規則**，保留你原本的目錄、語言和驗收方式。
 
 ## 為什麼要用這個骨架？
@@ -56,3 +58,5 @@ python3 new_project.py ../my-project --merge --with provenance
 ## 維護骨架
 
 在本儲存庫根目錄執行 `python3 -m unittest discover -s tests -v`。整合測試使用暫存專案，需有 Git。
+
+每次推送或提出 Pull Request 時，GitHub Actions 會在 Windows、Linux（Ubuntu）和 macOS 上各用 Python 3.9、3.13 執行整合測試。也可從 Actions 頁面手動執行。
