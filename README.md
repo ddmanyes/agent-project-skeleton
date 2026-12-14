@@ -1,18 +1,18 @@
 # agent-project-skeleton
 
-讓你換一個 AI agent、開新對話，或隔幾週回來，都能從專案檔案看懂工作進度，查出結果怎麼來的。
+一套讓人和 AI agent 共同維護專案的通用骨架。把工作規則、進度和決策留在專案裡，換對話、換工具或換人時，都能接著做。
 
 ## 為什麼要用這個骨架？
 
-假設上週你請 Claude Code 清理資料，今天換 Codex 更新報表。資料夾裡有兩份清理腳本、三份 CSV。**上次報表用的是哪一份？這次只換了資料，還是連清理邏輯也改了？**
+你開了一個新對話，請 agent「接著上次的進度做」。它看得到檔案，卻可能不知道哪些設計已經定案、哪個做法試過但行不通，或哪些地方不能改。如果這些資訊只留在上一段對話裡，每次接手都得重新交代，還可能重踩同一個坑。
 
-Git 能告訴你程式碼改了什麼，但光看 commit，很難知道某張報表實際用了哪份輸入、跑了哪條指令。這個骨架把接手時最常問的三個問題，放在固定的地方回答。
+無論是開發網站、維護自動化工具、編寫技術文件，還是做研究分析，接手的人和 agent 都可以從三個問題開始。
 
-- **上次做到哪裡？** 把共用規則寫在 `AGENTS.md`，進度記在 `docs/worklog.md`，重要決定和理由放進 `docs/decisions/`。換工具時，新 agent 可以直接讀這些檔案。
-- **哪支腳本可以重跑？** 一次性嘗試放在 `scripts/experiments/`，長期使用的工具登記在 `scripts/README.md`。接手的人可以先查登記表，避免誤用實驗版本。
-- **這個結果怎麼來的？** 用 `prov.py run` 執行分析並指定輸入，每次執行都會留下獨立的結果資料夾和 `manifest.json`。用 `trace` 回查指令、輸入和程式版本，用 `verify` 比對 SHA-256，檢查檔案是否變動。
+- **這個專案有哪些規則？** 在 `AGENTS.md` 寫下專案目標、工作方式和限制，讓不同工具共用同一份規則。
+- **上次做到哪裡，下一步要做什麼？** 從 `docs/worklog.md` 看最近的進度，再對照 `docs/plans/` 裡的計畫，找出還沒完成的工作。
+- **當初為什麼這樣做？** 把重要選擇和取捨記在 `docs/decisions/`，把試過但行不通的方法和原因寫進 `docs/lessons.md`，讓後續接手的人知道哪些方案已經評估過。
 
-如果你會定期更新報表、反覆跑分析，或需要把工作交給別人，這套紀錄就值得保留。只想試跑一段用完即丟的程式，通常可以省下建骨架的步驟。
+**可以從一份規則和一份工作紀錄開始。** 如果專案也會執行腳本，再用 `scripts/experiments/` 區分一次性嘗試，把可重用的工具登記在 `scripts/README.md`。需要追溯產出時，才用 `tools/prov.py` 記錄執行指令、指定的輸入檔和程式版本。
 
 只需要 Python 3.9 以上，不用安裝任何套件。
 
@@ -22,7 +22,7 @@ Git 能告訴你程式碼改了什麼，但光看 commit，很難知道某張報
 git clone https://github.com/ddmanyes/agent-project-skeleton.git ~/git-repos/agent-project-skeleton
 
 # 建新專案
-python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/my-analysis --name 我的分析
+python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/my-project --name 我的專案
 
 # 或替既有專案補骨架（只補缺的檔，不覆寫任何東西）
 python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/old-project --merge
@@ -37,7 +37,7 @@ python ~/git-repos/agent-project-skeleton/new_project.py ~/projects/old-project 
 ## 產生的骨架
 
 ```
-my-analysis/
+my-project/
 ├── AGENTS.md              ← 給 agent 的規則正本（各家工具共用）
 ├── CLAUDE.md              ← 只有一行 @AGENTS.md
 ├── README.md              ← 給人看的說明
@@ -58,7 +58,7 @@ my-analysis/
 └── tests/test_layout.py   ← 歸檔護欄
 ```
 
-## 每天怎麼用
+## 選用範例：追溯腳本產出
 
 ```bash
 # 跑分析：結果自動放進 outputs/<日期時間>_清理/，並寫 manifest.json
