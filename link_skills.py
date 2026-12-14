@@ -13,7 +13,7 @@ def link_skills(root):
         return
     try:
         dst.parent.mkdir(exist_ok=True)
-        os.symlink("../.agents/skills", dst, target_is_directory=True)
+        os.symlink(os.path.relpath(src, dst.parent), dst, target_is_directory=True)
     except OSError as err:
         print(f"無法建立 Skills 連結，請手動同步 {src} 至 {dst}（{err}）")
 
